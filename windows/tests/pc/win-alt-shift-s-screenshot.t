@@ -1,0 +1,27 @@
+leftmeta down
+leftalt down
+leftshift down
+s down
+s up
+leftshift up
+leftalt up
+leftmeta up
+
+leftalt down
+leftcontrol down
+leftshift down
+leftcontrol up
+mask down
+mask up
+leftalt up
+leftmeta down
+s down
+s up
+leftmeta up
+leftcontrol down
+leftalt down
+leftshift up
+leftcontrol up
+mask down
+mask up
+leftalt up

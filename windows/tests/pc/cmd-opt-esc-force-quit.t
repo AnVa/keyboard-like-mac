@@ -1,0 +1,21 @@
+leftalt down
+leftmeta down
+esc down
+esc up
+leftmeta up
+leftalt up
+
+leftcontrol down
+leftalt down
+mask down
+mask up
+leftalt up
+leftshift down
+esc down
+esc up
+leftshift up
+leftalt down
+mask down
+mask up
+leftalt up
+leftcontrol up

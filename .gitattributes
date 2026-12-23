@@ -1,0 +1,4 @@
+# LF everywhere, also when checked out on Windows: CRLF would break the Linux
+# shell scripts and the keyd test files.
+* text=auto eol=lf
+*.png binary

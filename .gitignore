@@ -1,0 +1,17 @@
+# Files the tools create (key test results, backup.txt, ...): only the
+# folder itself is kept in git.
+linux/local/*
+!linux/local/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Python bytecode cache (created when the GUIs import the tools)
+__pycache__/
+
+# Windows: written when the scripts run from a checkout
+windows/*.ini

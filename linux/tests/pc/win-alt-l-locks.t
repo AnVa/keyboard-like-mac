@@ -1,0 +1,19 @@
+leftmeta down
+leftalt down
+l down
+l up
+leftalt up
+leftmeta up
+
+leftalt down
+leftcontrol down
+leftalt up
+leftmeta down
+leftcontrol up
+l down
+l up
+leftalt down
+leftmeta up
+leftcontrol down
+leftcontrol up
+leftalt up

@@ -1,0 +1,63 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Lint
+        working-directory: linux
+        run: shellcheck -s bash install.sh tests/run.sh tools/key-test.sh
+      - name: Keyboard layout data for the tests
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon0 xkb-data
+      - name: Tests (builds keyd, no root)
+        run: linux/tests/run.sh
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download AutoHotkey (version and checksum from install.ps1)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $installer = Get-Content windows\install.ps1 -Raw
+          $version = [regex]::Match($installer, "ahkVersion = '([^']+)'").Groups[1].Value
+          $sha256 = [regex]::Match($installer, "ahkSha256 = '([^']+)'").Groups[1].Value
+          $url = "https://github.com/AutoHotkey/AutoHotkey/releases/download/v$version/AutoHotkey_$version.zip"
+          Invoke-WebRequest $url -OutFile ahk.zip -UseBasicParsing
+          if ((Get-FileHash ahk.zip -Algorithm SHA256).Hash -ne $sha256) {
+              throw 'The AutoHotkey download does not match its checksum.'
+          }
+          Expand-Archive ahk.zip -DestinationPath ahk
+      - name: Check the scripts load
+        shell: powershell
+        run: |
+          foreach ($script in 'keyboard-like-mac.ahk', 'installer.ahk') {
+              $p = Start-Process ahk\AutoHotkey64.exe -PassThru -NoNewWindow `
+                  -ArgumentList '/ErrorStdOut', '/validate', "windows\$script"
+              $null = $p.Handle
+              if (-not $p.WaitForExit(30000)) { $p.Kill(); throw "$script hangs" }
+              if ($p.ExitCode) { throw "$script does not load" }
+          }
+      - name: Tests
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File windows\tests\run.ps1 `
+              -AutoHotkey "$PWD\ahk\AutoHotkey64.exe"
+          exit $LASTEXITCODE
